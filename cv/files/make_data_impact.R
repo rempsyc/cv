@@ -2,22 +2,23 @@
 # Scholar data (with local caching to avoid rate-limiting)
 # ------------------------------
 
+missing_scholar_author <- function(author) {
+  is.na(author) | trimws(author) %in% c("", "NA")
+}
+
 # Build stable exclusion keys of the form "LastName (Year)" with letter suffixes
 # for duplicates in the same year, e.g., "Smith (2024b)".
 build_scholar_publication_keys <- function(publications_df) {
-  if (is.null(publications_df) || nrow(publications_df) == 0) {
-    return(publications_df)
-  }
-
+  author_parts <- stringr::str_split_fixed(trimws(publications_df$author), "\\s+", 3)
+  surname <- ifelse(author_parts[, 2] == "", author_parts[, 1], author_parts[, 2])
+  surname[missing_scholar_author(publications_df$author)] <- "Unknown author"
   data <- publications_df %>%
     mutate(
-      Authors = paste0(lapply(stringr::str_split(author, " "), `[[`, 2)),
-      Authors = stringr::str_to_title(stringr::str_remove_all(Authors, ",")),
+      Authors = stringr::str_to_title(stringr::str_remove_all(surname, ",")),
       PublicationKey = paste0(Authors, " (", year)
     )
 
-  suffix <- letters
-  suffix[1] <- ""
+  suffix <- c("", letters[-1], 26 + seq_len(nrow(data)))
   for (i in seq_len(nrow(data))) {
     key <- data$PublicationKey[i]
     j <- 1
@@ -174,7 +175,9 @@ fetch_scholar_data <- function(scholar.profile, author.name) {
           }
         )
       )
-      data[["scholar_publications"]]$author[needs_full] <- full_authors
+      author_rows <- which(needs_full)
+      fetched <- !missing_scholar_author(full_authors)
+      data[["scholar_publications"]]$author[author_rows[fetched]] <- full_authors[fetched]
     }
   }
 
@@ -275,9 +278,11 @@ row.to.correct <- nrow(data_scholar[["scholar_publications"]]) / 2
 # of publications, which sometimes have preprints which we want to remove, etc.
 
 # We subtract the ignored publications to the inflated number of publications
-data_scholar$scholar_data$Number[row.to.correct] <-
-  data_scholar$scholar_data$Number[row.to.correct] -
-  length(ignored.publications)
+if (row.to.correct >= 1 && row.to.correct <= nrow(data_scholar$scholar_data)) {
+  data_scholar$scholar_data$Number[row.to.correct] <-
+    data_scholar$scholar_data$Number[row.to.correct] -
+    length(ignored.publications)
+}
 
 # data_scholar$scholar_data <- data_scholar$scholar_data[-7, ]
 
@@ -421,9 +426,10 @@ table_impact <- function(
 ) {
   if (
     is.null(data_scholar$scholar_publications) ||
-      nrow(data_scholar$scholar_publications) == 0
+    nrow(data_scholar$scholar_publications) == 0 ||
+      any(missing_scholar_author(data_scholar$scholar_publications_all$author))
   ) {
-    message("No scholar publications available for table.")
+    message("The impact table requires Google Scholar publication and author data.")
     return(invisible(NULL))
   }
 

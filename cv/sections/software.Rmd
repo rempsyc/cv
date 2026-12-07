@@ -47,6 +47,8 @@ filtered_x
 ```
 
 ```{r software, include = FALSE}
+# Set to TRUE to refresh the stored CRAN download badges.
+refresh_software_badges <- FALSE
 software <- FALSE
 ```
 
@@ -54,7 +56,7 @@ software <- FALSE
 \setlength{\leftskip}{0.4in}
 \setlength{\parskip}{8pt}
 
-```{r create images, include = FALSE, eval = !software}
+```{r create images, include = FALSE, eval = !software && refresh_software_badges}
 img_dir <- here::here("img")
 
 # see

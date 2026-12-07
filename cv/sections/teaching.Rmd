@@ -27,7 +27,7 @@ data <- rbind(
                 )), # 93.92\\%
   
   tibble(
-    what = "The Psychology of Attitudes", #PSY5610
+    what = "Psychology of Attitudes", #PSY5610
     when = "Winter 2019",
     with = "Université du Québec à Montréal",
     where = "Montréal, Québec, Canada",
@@ -55,7 +55,7 @@ data <- rbind(
                 )), # 93.92\\%
   
   tibble(
-    what = "PSY5610 - La psychologie des attitudes",
+    what = "La psychologie des attitudes", #PSY5610
     when = "Hiver 2019",
     with = "Université du Québec à Montréal",
     where = "Montréal, Québec, Canada",
