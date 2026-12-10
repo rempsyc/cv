@@ -51,6 +51,7 @@ data <- c(
 
 dictionary <- tribble(
   ~English, ~French,
+  "(online talk)", "(pr\u00e9sentation en ligne)",
   "Guest speaker for undergraduate course ", "Conférencier invité pour le cours de premiers cycles ",
   "Observation Workshop in Social Psychology", "Atelier d'observation en psychologie sociale",
   "Department of Psychology", "Département de psychologie",

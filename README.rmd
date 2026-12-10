@@ -15,8 +15,8 @@ This CV uses the Awesome CV template and was made using the [`vitae`](https://pk
 1. Clone/download this entire repository to your computer.
 2. Open the project in RStudio (double-click `cv/cv.Rproj`). All CV files live inside the `cv/` folder to keep the root clean.
 3. Required packages will be installed automatically on first knit (LaTeX is also required — install via [`tinytex`](https://yihui.org/tinytex/)).
-4. Edit `cv.Rmd` — the setup block is organized into clearly labeled sections:
-   - **YOUR SETTINGS (MUST EDIT)**: language, name, Google Scholar profile, etc.
+4. Edit `cv-body.Rmd` — the setup block is organized into clearly labeled sections:
+   - **YOUR SETTINGS (MUST EDIT)**: author name for publications, Google Scholar profile, etc.
    - **OPTIONAL SETTINGS**: caching, Scholar exclusions/corrections, header color.
    - **PACKAGE SETUP (DO NOT MODIFY)**: auto-loads and auto-installs packages.
 5. Edit the individual `.Rmd` files in the `sections/` folder to customize content.
@@ -25,7 +25,11 @@ This CV uses the Awesome CV template and was made using the [`vitae`](https://pk
 
 ## Bilingual Support
 
-All section files in `sections/` support both English and French. The language is controlled by a single `language` setting (`"EN"` or `"FR"`) in the setup block. Two entry-point files exist because the YAML header (job title, about-me paragraph, LaTeX packages) differs by language:
+In RStudio, open `cv/render_cv.R` and click **Source** to build both PDFs. To build one language, set `language` in that file to `"en"` or `"fr"`.
+
+From the repository root, run `Rscript cv/render_cv.R` to build both PDFs. Add `en` or `fr` to build just one language. The default build replaces the existing PDFs after both renders succeed.
+
+All section files in `sections/` support both English and French. Both entry points load the same setup and section order from cv-body.Rmd and select their own language. Two entry-point files exist because the YAML header (job title, about-me paragraph, LaTeX packages) differs by language:
 
 - `cv.Rmd` → English CV (`cv.pdf`)
 - `cv_fr.Rmd` → French CV (`cv_fr.pdf`)
@@ -46,7 +50,7 @@ The template can automatically fetch your publication data from Google Scholar f
 Note: Google Scholar has no official API — the `scholar` R package scrapes the web page. Excessive requests may trigger rate limiting (HTTP 429). The built-in caching avoids this during normal use.
 
 ## Tips
-- Request a short version by setting `short` to `TRUE` in `cv.Rmd`.
+- Request a short version by setting `short` to `TRUE` in `cv-body.Rmd`.
 - Add `eval = !short` to code chunk options to make them optional for the short version.
 - If you are using a word processor as well as RStudio, one tip to save time is to change the relevant content section (e.g., `publications.Rmd`) View from `Source` to `Visual` (top left in RStudio) before copy-pasting your publications and other formatted content. This way, all the existing formatting (bold, italic, etc.) will be kept and you won't have to manually recreate all the formatting.
 - It is also possible to import data from other sources automatically (ORCID, Google Scholar, etc.), but I have not personally experimented with this yet. More info can be found [here](https://pkg.mitchelloharawild.com/vitae/articles/data.html).

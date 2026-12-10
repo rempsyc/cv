@@ -17,10 +17,10 @@ changes over the years.
 3.  Required packages will be installed automatically on first knit
     (LaTeX is also required — install via
     [`tinytex`](https://yihui.org/tinytex/)).
-4.  Edit `cv.Rmd` — the setup block is organized into clearly labeled
+4.  Edit `cv-body.Rmd` — the setup block is organized into clearly labeled
     sections:
-    - **YOUR SETTINGS (MUST EDIT)**: language, name, Google Scholar
-      profile, etc.
+    - **YOUR SETTINGS (MUST EDIT)**: author name for publications, Google
+      Scholar profile, etc.
     - **OPTIONAL SETTINGS**: caching, Scholar exclusions/corrections,
       header color.
     - **PACKAGE SETUP (DO NOT MODIFY)**: auto-loads and auto-installs
@@ -33,9 +33,16 @@ changes over the years.
 
 ## Bilingual Support
 
-All section files in `sections/` support both English and French. The
-language is controlled by a single `language` setting (`"EN"` or `"FR"`)
-in the setup block. Two entry-point files exist because the YAML header
+In RStudio, open `cv/render_cv.R` and click **Source** to build both PDFs.
+To build one language, set `language` in that file to `"en"` or `"fr"`.
+
+From the repository root, run `Rscript cv/render_cv.R` to build both
+PDFs. Add `en` or `fr` to build just one language. The default build
+replaces the existing PDFs after both renders succeed.
+
+All section files in `sections/` support both English and French. Both
+entry points load the shared setup and section order from `cv-body.Rmd`
+and select their own language. Two entry-point files exist because the YAML header
 (job title, about-me paragraph, LaTeX packages) differs by language:
 
 - `cv.Rmd` → English CV (`cv.pdf`)
@@ -66,7 +73,7 @@ scrapes the web page. Excessive requests may trigger rate limiting (HTTP
 
 ## Tips
 
-- Request a short version by setting `short` to `TRUE` in `cv.Rmd`.
+- Request a short version by setting `short` to `TRUE` in `cv-body.Rmd`.
 - Add `eval = !short` to code chunk options to make them optional for
   the short version.
 - If you are using a word processor as well as RStudio, one tip to save

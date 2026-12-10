@@ -312,18 +312,47 @@ gsub_language <- function(text, dictionary) {
 month_map <- tribble(
   ~English,    ~French,
   "January",   "janvier",
-  "February",  "février",
+  "February",  "f\u00e9vrier",
   "March",     "mars",
   "April",     "avril",
   "May",       "mai",
   "June",      "juin",
   "July",      "juillet",
-  "August",    "août",
+  "August",    "ao\u00fbt",
   "September", "septembre",
   "October",   "octobre",
   "November",  "novembre",
-  "December",  "décembre"
+  "December",  "d\u00e9cembre"
 )
+
+format_outreach <- function(entries, language) {
+  year <- substr(entries$date, 1L, 4L)
+  month_number <- as.integer(substr(entries$date, 6L, 7L))
+  day <- as.integer(substr(entries$date, 9L, 10L))
+  role <- entries$role
+
+  if (language == "FR") {
+    month <- month_map$French[month_number]
+    day_text <- ifelse(is.na(day), "", ifelse(day == 1L, "1er ", paste0(day, " ")))
+    date <- paste0(day_text, month, " ", year)
+    role <- unname(c(
+      "Opinion letter" = "Lettre d'opinion",
+      "Guest expert" = "Expert invit\u00e9",
+      "Featured research" = "Recherche en vedette",
+      "Interview guest" = "Invit\u00e9 en entrevue",
+      "Broadcast interview -- panel guest" = "Entrevue radio -- invit\u00e9 du panel",
+      "Audio podcast guest" = "Invit\u00e9 de balado",
+      "Blog" = "Billet de blogue"
+    )[role])
+  } else {
+    date <- paste0(year, ", ", month.name[month_number],
+                   ifelse(is.na(day), "", paste0(" ", day)))
+  }
+
+  role <- ifelse(is.na(role) | role == "", "", paste0(" [", role, "]"))
+  url <- ifelse(entries$url == "", "", paste0(" <", entries$url, ">"))
+  paste0(entries$author, " (", date, "). ", entries$entry, role, url)
+}
 
 number_pubs <- function(
   pubs,
