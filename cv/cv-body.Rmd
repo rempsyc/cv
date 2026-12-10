@@ -69,7 +69,7 @@ scholar_author_corrections <- list(
 scholar_append_author <- c("Zph67rFs4hoC", "IWHjjKOFINEC")
 
 # Header color for the CV
-headcolor <- "0a0a0a"
+headcolor <- "333333"
 
 # Secondary text color for dates and other muted right-column text.
 # Use "000000" for full black or "333333" for a softer near-black.
