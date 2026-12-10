@@ -1,24 +1,53 @@
-# Taken from: https://github.com/dmnemec/copy_file_to_another_repo_action
-name: Push File
+name: Publish CVs
 
-on: push
+on:
+  push:
+    branches: [main]
+    paths:
+      - cv/cv.pdf
+      - cv/cv_fr.pdf
+      - .github/workflows/update_cv.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-cvs-to-starter-academic
+  cancel-in-progress: false
 
 jobs:
-  copy-file:
+  publish:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout
-      uses: actions/checkout@v2
+      - name: Check out latest CVs from main
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
 
-    - name: Pushes test file
-      uses: dmnemec/copy_file_to_another_repo_action@main
-      env:
-        API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
-      with:
-        source_file: 'cv/cv.pdf'
-        destination_repo: 'rempsyc/starter-academic'
-        destination_folder: 'static'
-        user_email: 'remi.theriault@mail.mcgill.ca'
-        user_name: 'rempsyc'
-        destination_branch: 'master'
-        commit_message: 'update cv'
+      - name: Check out website
+        uses: actions/checkout@v6
+        with:
+          repository: rempsyc/starter-academic
+          ref: master
+          token: ${{ secrets.API_TOKEN_GITHUB }}
+          path: website
+
+      - name: Publish English and French PDFs together
+        shell: bash
+        run: |
+          mkdir -p website/static/fr
+          cp cv/cv.pdf website/static/cv.pdf
+          cp cv/cv_fr.pdf website/static/fr/cv.pdf
+
+          cd website
+          git add -- static/cv.pdf static/fr/cv.pdf
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+
+          git config user.name rempsyc
+          git config user.email remi.theriault@mail.mcgill.ca
+          git commit -m "Update website CV PDFs"
+          git push origin HEAD:master
