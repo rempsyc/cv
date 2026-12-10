@@ -37,12 +37,11 @@ jobs:
       - name: Publish English and French PDFs together
         shell: bash
         run: |
-          mkdir -p website/static/fr
           cp cv/cv.pdf website/static/cv.pdf
-          cp cv/cv_fr.pdf website/static/fr/cv.pdf
+          cp cv/cv_fr.pdf website/static/cv_fr.pdf
 
           cd website
-          git add -- static/cv.pdf static/fr/cv.pdf
+          git add -- static/cv.pdf static/cv_fr.pdf
           if git diff --cached --quiet; then
             exit 0
           fi
